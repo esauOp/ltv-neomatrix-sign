@@ -36,7 +36,7 @@ log "Installing apt dependencies"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends \
-  python3 python3-pip python3-venv python3-dev \
+  python3 python3-pip python3-venv python3-dev cython3 \
   git build-essential libgraphicsmagick++-dev libwebp-dev \
   i2c-tools
 
@@ -93,12 +93,13 @@ python3 -m venv --system-site-packages "$VENV"
 
 log "Installing matrix Python binding into venv"
 (
-  cd "$RGB_LIB_DIR/bindings/python"
-  # `make install` in the bindings dir generates setup.py from setup.py.in,
-  # compiles the extension, and installs into whichever Python is set via PYTHON.
-  # Passing the venv's python3 puts the .so into the venv's site-packages.
+  # Modern hzeller layout: the entire repo is one pip-installable package at
+  # the ROOT (see bindings/python/README.md). The old `make build-python` /
+  # bindings/python Makefile flow was removed upstream. Cython3 is required at
+  # build time and is installed via apt above.
+  cd "$RGB_LIB_DIR"
   CFLAGS="-O2 -fno-lto" CXXFLAGS="-O2 -fno-lto" \
-    make install PYTHON="$VENV/bin/python3"
+    "$VENV/bin/pip" install --no-build-isolation .
 )
 
 log "Installing neomatrix into venv (from $REPO_DIR)"
