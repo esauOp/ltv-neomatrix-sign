@@ -96,19 +96,23 @@ install -d -m 0755 /opt/neomatrix
 python3 -m venv --system-site-packages "$VENV"
 "$VENV/bin/pip" install --upgrade pip wheel
 
-log "Installing matrix Python binding into venv (this will take ~15 min on Pi Zero W)"
-(
-  # The pinned commit uses scikit-build-core + CMake; pip auto-installs
-  # scikit-build-core, cython, and cmake into an isolated build env.
-  # We disable LTO/IPO because GCC's LTO output hits the same ARMv7 atomic
-  # codegen issue on the remaining files.
-  cd "$RGB_LIB_DIR"
-  "$VENV/bin/pip" install \
-    --config-settings=cmake.define.CMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
-    --config-settings=cmake.define.CMAKE_C_FLAGS="-O2 -fno-lto" \
-    --config-settings=cmake.define.CMAKE_CXX_FLAGS="-O2 -fno-lto" \
-    .
-)
+if "$VENV/bin/pip" show rgbmatrix >/dev/null 2>&1; then
+  log "Matrix Python binding already installed — skipping (run 'pip uninstall rgbmatrix' to force rebuild)"
+else
+  log "Installing matrix Python binding into venv (this will take ~15 min on Pi Zero W)"
+  (
+    # The pinned commit uses scikit-build-core + CMake; pip auto-installs
+    # scikit-build-core, cython, and cmake into an isolated build env.
+    # We disable LTO/IPO because GCC's LTO output hits the same ARMv7 atomic
+    # codegen issue on the remaining files.
+    cd "$RGB_LIB_DIR"
+    "$VENV/bin/pip" install \
+      --config-settings=cmake.define.CMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
+      --config-settings=cmake.define.CMAKE_C_FLAGS="-O2 -fno-lto" \
+      --config-settings=cmake.define.CMAKE_CXX_FLAGS="-O2 -fno-lto" \
+      .
+  )
+fi
 
 log "Installing neomatrix into venv (from $REPO_DIR)"
 # Non-editable install: files are copied into the venv's site-packages so the
