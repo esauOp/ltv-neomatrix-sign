@@ -95,11 +95,18 @@ log "Installing matrix Python binding into venv"
 (
   # Modern hzeller layout: the entire repo is one pip-installable package at
   # the ROOT (see bindings/python/README.md). It uses scikit-build-core as its
-  # build backend, so we need build isolation enabled — pip then installs the
-  # build deps (scikit-build-core, cython, etc.) automatically per pyproject.toml.
+  # build backend; pip auto-installs scikit-build-core, cython, cmake, etc.
   cd "$RGB_LIB_DIR"
-  CFLAGS="-O2 -fno-lto" CXXFLAGS="-O2 -fno-lto" \
-    "$VENV/bin/pip" install .
+
+  # Pi Zero W is ARMv6 (ARM1176). The upstream CMakeLists.txt enables LTO,
+  # which causes GCC to emit `dmb ishst` — an ARMv7-only instruction. We must
+  # disable both CMake's IPO management AND any inline -flto in the flags.
+  # scikit-build-core forwards --config-settings to CMake.
+  "$VENV/bin/pip" install \
+    --config-settings=cmake.define.CMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
+    --config-settings=cmake.define.CMAKE_C_FLAGS="-O2 -fno-lto" \
+    --config-settings=cmake.define.CMAKE_CXX_FLAGS="-O2 -fno-lto" \
+    .
 )
 
 log "Installing neomatrix into venv (from $REPO_DIR)"
