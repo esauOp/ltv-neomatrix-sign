@@ -111,8 +111,14 @@ log "Installing matrix Python binding into venv (this will take ~15 min on Pi Ze
 )
 
 log "Installing neomatrix into venv (from $REPO_DIR)"
+# Non-editable install: files are copied into the venv's site-packages so the
+# unprivileged `neomatrix` system user can read them. An editable install would
+# create a .pth pointing at $REPO_DIR, which is typically under /home/<user>/
+# and on Bookworm has mode 0700 — unreadable by other system users.
+# Side effect: after editing source files, you must re-run this installer (or
+# `pip install $REPO_DIR`) for changes to take effect.
+"$VENV/bin/pip" install --force-reinstall --no-deps "$REPO_DIR"
 "$VENV/bin/pip" install -r "$REPO_DIR/requirements.txt"
-"$VENV/bin/pip" install -e "$REPO_DIR"
 
 log "Installing systemd units"
 install -m 0644 "$REPO_DIR/deploy/neomatrix-displayd.service" /etc/systemd/system/
