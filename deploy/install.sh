@@ -98,14 +98,16 @@ log "Installing matrix Python binding into venv"
   # build backend; pip auto-installs scikit-build-core, cython, cmake, etc.
   cd "$RGB_LIB_DIR"
 
-  # Pi Zero W is ARMv6 (ARM1176). The upstream CMakeLists.txt enables LTO,
-  # which causes GCC to emit `dmb ishst` — an ARMv7-only instruction. We must
-  # disable both CMake's IPO management AND any inline -flto in the flags.
-  # scikit-build-core forwards --config-settings to CMake.
+  # Pi Zero W is ARM1176JZF-S (ARMv6). Without an explicit -mcpu flag, GCC on
+  # Bookworm armhf may emit ARMv7 instructions like `dmb ishst` for std::atomic
+  # operations (used in rp1/rp1_rio_backend.cc), which the ARMv6 assembler rejects.
+  # We also disable LTO/IPO to keep the link step ARMv6-compatible.
+  ARMV6_FLAGS="-O2 -fno-lto -mcpu=arm1176jzf-s -mfpu=vfp -mfloat-abi=hard"
+
   "$VENV/bin/pip" install \
     --config-settings=cmake.define.CMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
-    --config-settings=cmake.define.CMAKE_C_FLAGS="-O2 -fno-lto" \
-    --config-settings=cmake.define.CMAKE_CXX_FLAGS="-O2 -fno-lto" \
+    --config-settings=cmake.define.CMAKE_C_FLAGS="$ARMV6_FLAGS" \
+    --config-settings=cmake.define.CMAKE_CXX_FLAGS="$ARMV6_FLAGS" \
     .
 )
 
