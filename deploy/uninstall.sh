@@ -31,6 +31,7 @@ ask() {
 SVC_USER=neomatrix
 VENV=/opt/neomatrix
 STATE=/var/lib/neomatrix
+RGB_LIB_DIR=/opt/rpi-rgb-led-matrix
 
 log "Stopping and disabling neomatrix services"
 systemctl stop neomatrix-displayd.service neomatrix-web.service 2>/dev/null || true
@@ -43,6 +44,12 @@ systemctl daemon-reload
 
 log "Removing venv and installation at $VENV"
 rm -rf "$VENV"
+
+log "Removing rpi-rgb-led-matrix library source at $RGB_LIB_DIR"
+rm -rf "$RGB_LIB_DIR"
+
+log "Removing audio blacklist for matrix lib"
+rm -f /etc/modprobe.d/blacklist-rgb-matrix.conf
 
 echo
 warn "State directory and config still exist:"
