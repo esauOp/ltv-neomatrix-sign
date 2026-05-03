@@ -77,7 +77,9 @@ fi
 (
   cd "$RGB_LIB_DIR"
   git pull --ff-only || true
-  make -C lib
+  # Pi Zero W is ARMv6 (ARM1176). GCC's default LTO on Bookworm emits `dmb ishst`
+  # which is ARMv7-only and causes an assembler error. Disable LTO explicitly.
+  make -C lib CXXFLAGS="-O2 -Wall -Wextra -fno-lto"
 )
 
 log "Creating venv at $VENV"
@@ -88,7 +90,9 @@ python3 -m venv --system-site-packages "$VENV"
 log "Installing matrix Python binding into venv"
 (
   cd "$RGB_LIB_DIR/bindings/python"
-  "$VENV/bin/pip" install --no-build-isolation .
+  # Same -fno-lto flag needed for the Python extension build.
+  CFLAGS="-O2 -fno-lto" CXXFLAGS="-O2 -fno-lto" \
+    "$VENV/bin/pip" install --no-build-isolation .
 )
 
 log "Installing neomatrix into venv (from $REPO_DIR)"
