@@ -93,14 +93,12 @@ python3 -m venv --system-site-packages "$VENV"
 
 log "Installing matrix Python binding into venv"
 (
-  cd "$RGB_LIB_DIR"
-  # `build-python` generates setup.py from setup.py.in and compiles the extension.
-  # `install-python` runs setup.py install using the venv Python, placing the
-  # .so into the venv's site-packages. Both steps need -fno-lto for ARMv6.
+  cd "$RGB_LIB_DIR/bindings/python"
+  # `make install` in the bindings dir generates setup.py from setup.py.in,
+  # compiles the extension, and installs into whichever Python is set via PYTHON.
+  # Passing the venv's python3 puts the .so into the venv's site-packages.
   CFLAGS="-O2 -fno-lto" CXXFLAGS="-O2 -fno-lto" \
-    make build-python PYTHON="$VENV/bin/python3"
-  CFLAGS="-O2 -fno-lto" CXXFLAGS="-O2 -fno-lto" \
-    make install-python PYTHON="$VENV/bin/python3"
+    make install PYTHON="$VENV/bin/python3"
 )
 
 log "Installing neomatrix into venv (from $REPO_DIR)"
