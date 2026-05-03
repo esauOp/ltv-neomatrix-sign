@@ -1,0 +1,27 @@
+[Unit]
+Description=neomatrix web dashboard
+After=network-online.target neomatrix-displayd.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=neomatrix
+Group=neomatrix
+EnvironmentFile=-/etc/default/neomatrix
+ExecStart=/opt/neomatrix/venv/bin/neomatrix-web
+Restart=on-failure
+RestartSec=2
+# Web is the lower-priority half of the system — yield to display rendering.
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/neomatrix
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+
+[Install]
+WantedBy=multi-user.target

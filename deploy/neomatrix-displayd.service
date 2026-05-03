@@ -1,0 +1,28 @@
+[Unit]
+Description=neomatrix LED display daemon
+After=local-fs.target time-sync.target
+Wants=time-sync.target
+
+[Service]
+Type=simple
+# The hzeller library requires root to map /dev/mem; it then uses
+# drop_privileges=True to drop to the neomatrix user once initialized.
+User=root
+EnvironmentFile=-/etc/default/neomatrix
+ExecStart=/opt/neomatrix/venv/bin/neomatrix-displayd
+Restart=on-failure
+RestartSec=2
+
+# Pi Zero W is single core; keep us at default scheduling so the matrix
+# rendering takes priority over background work. Web service runs at Nice=10.
+Nice=-2
+
+# Hardening (best-effort; needs CAP_SYS_RAWIO+CAP_DAC_OVERRIDE for /dev/mem)
+NoNewPrivileges=false
+ProtectSystem=strict
+ReadWritePaths=/var/lib/neomatrix
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

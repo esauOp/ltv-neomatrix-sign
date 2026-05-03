@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neomatrix"
+version = "0.1.0"
+description = "Customizable animated LED sign for Adafruit RGB Matrix HAT + 16x32 panel"
+requires-python = ">=3.9"
+dependencies = [
+    "Flask>=3.0,<4",
+    "Pillow>=10,<12",
+    "Werkzeug>=3.0,<4",
+    "itsdangerous>=2.1,<3",
+]
+
+[project.scripts]
+neomatrix-displayd = "neomatrix.displayd.__main__:main"
+neomatrix-web = "neomatrix.web.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"neomatrix.fonts" = ["*.bdf"]
+"neomatrix.web" = ["templates/*.html", "static/*"]

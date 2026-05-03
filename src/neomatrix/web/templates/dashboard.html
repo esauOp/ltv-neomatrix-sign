@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — neomatrix{% endblock %}
+{% block content %}
+<section class="card">
+  <header class="card-head">
+    <h2>Playlist</h2>
+    <div class="actions">
+      <label class="brightness">
+        Brightness <span id="brightness-val">100</span>%
+        <input id="brightness" type="range" min="0" max="100" value="100">
+      </label>
+      <button id="add-marquee" class="ghost">+ Marquee</button>
+      <button id="add-clock" class="ghost">+ Clock</button>
+      <button id="add-static" class="ghost">+ Static</button>
+      <button id="add-gif" class="ghost">+ GIF</button>
+    </div>
+  </header>
+  <ul id="items" class="items" aria-label="Playlist items"></ul>
+  <p id="status" class="status"></p>
+</section>
+
+<template id="tpl-item">
+  <li class="item" draggable="true">
+    <div class="row top">
+      <span class="grip" aria-hidden="true">⋮⋮</span>
+      <span class="kind"></span>
+      <input type="checkbox" class="enabled" title="Enabled">
+      <label class="dur">Duration <input type="number" class="duration" min="200" step="100"> ms</label>
+      <button class="delete danger">Delete</button>
+    </div>
+    <div class="row config"></div>
+  </li>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+{% endblock %}
