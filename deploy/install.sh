@@ -94,12 +94,12 @@ python3 -m venv --system-site-packages "$VENV"
 log "Installing matrix Python binding into venv"
 (
   # Modern hzeller layout: the entire repo is one pip-installable package at
-  # the ROOT (see bindings/python/README.md). The old `make build-python` /
-  # bindings/python Makefile flow was removed upstream. Cython3 is required at
-  # build time and is installed via apt above.
+  # the ROOT (see bindings/python/README.md). It uses scikit-build-core as its
+  # build backend, so we need build isolation enabled — pip then installs the
+  # build deps (scikit-build-core, cython, etc.) automatically per pyproject.toml.
   cd "$RGB_LIB_DIR"
   CFLAGS="-O2 -fno-lto" CXXFLAGS="-O2 -fno-lto" \
-    "$VENV/bin/pip" install --no-build-isolation .
+    "$VENV/bin/pip" install .
 )
 
 log "Installing neomatrix into venv (from $REPO_DIR)"
