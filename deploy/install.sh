@@ -70,20 +70,25 @@ fi
 install -d -o "$SVC_USER" -g "$SVC_USER" -m 0755 "$STATE"
 install -d -o "$SVC_USER" -g "$SVC_USER" -m 0755 "$STATE/gifs"
 
-log "Building hzeller rpi-rgb-led-matrix Python bindings"
+log "Cloning hzeller rpi-rgb-led-matrix and pinning to pre-RP1 commit"
+# The upstream `main` (commit d110602+, 2026-04-25) added a Pi 5 RP1 backend
+# whose lib/rp1/rp1_rio_backend.cc uses C++ atomics that GCC lowers to
+# `dmb ishst` — an ARMv7-only memory barrier. Pi Zero W's ARM1176 is ARMv6
+# and cannot execute that instruction. Upstream provides no toggle to skip
+# the RP1 backend, so we pin to the parent commit which has the same modern
+# scikit-build-core/CMake layout but no RP1 code.
+RGB_LIB_COMMIT=e947417fff9042b3ea173542be09490acab069f7
+
 if [[ ! -d "$RGB_LIB_DIR" ]]; then
-  git clone --depth=1 https://github.com/hzeller/rpi-rgb-led-matrix.git "$RGB_LIB_DIR"
+  git clone https://github.com/hzeller/rpi-rgb-led-matrix.git "$RGB_LIB_DIR"
 fi
 (
   cd "$RGB_LIB_DIR"
-  git pull --ff-only || true
-  # The library now includes an RP1 PIO backend (for Raspberry Pi 5) that requires
-  # hardware/pio.h — a header that only exists on Pi 5. Strip those object references
-  # from the Makefile before building so they are never compiled on Pi Zero W.
-  sed -i 's|rp1/[^ ]*\.o||g' lib/Makefile
-  # Pi Zero W is ARMv6 (ARM1176). GCC's default LTO on Bookworm emits `dmb ishst`
-  # which is ARMv7-only and causes an assembler error. Disable LTO explicitly.
-  make -C lib CXXFLAGS="-O2 -Wall -Wextra -fno-lto"
+  if [[ "$(git rev-parse HEAD 2>/dev/null)" != "$RGB_LIB_COMMIT" ]]; then
+    # Convert shallow clone to a full one if needed, then check out the pin.
+    git fetch --unshallow 2>/dev/null || git fetch origin
+    git checkout "$RGB_LIB_COMMIT"
+  fi
 )
 
 log "Creating venv at $VENV"
@@ -91,23 +96,17 @@ install -d -m 0755 /opt/neomatrix
 python3 -m venv --system-site-packages "$VENV"
 "$VENV/bin/pip" install --upgrade pip wheel
 
-log "Installing matrix Python binding into venv"
+log "Installing matrix Python binding into venv (this will take ~15 min on Pi Zero W)"
 (
-  # Modern hzeller layout: the entire repo is one pip-installable package at
-  # the ROOT (see bindings/python/README.md). It uses scikit-build-core as its
-  # build backend; pip auto-installs scikit-build-core, cython, cmake, etc.
+  # The pinned commit uses scikit-build-core + CMake; pip auto-installs
+  # scikit-build-core, cython, and cmake into an isolated build env.
+  # We disable LTO/IPO because GCC's LTO output hits the same ARMv7 atomic
+  # codegen issue on the remaining files.
   cd "$RGB_LIB_DIR"
-
-  # Pi Zero W is ARM1176JZF-S (ARMv6). Without an explicit -mcpu flag, GCC on
-  # Bookworm armhf may emit ARMv7 instructions like `dmb ishst` for std::atomic
-  # operations (used in rp1/rp1_rio_backend.cc), which the ARMv6 assembler rejects.
-  # We also disable LTO/IPO to keep the link step ARMv6-compatible.
-  ARMV6_FLAGS="-O2 -fno-lto -mcpu=arm1176jzf-s -mfpu=vfp -mfloat-abi=hard"
-
   "$VENV/bin/pip" install \
     --config-settings=cmake.define.CMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF \
-    --config-settings=cmake.define.CMAKE_C_FLAGS="$ARMV6_FLAGS" \
-    --config-settings=cmake.define.CMAKE_CXX_FLAGS="$ARMV6_FLAGS" \
+    --config-settings=cmake.define.CMAKE_C_FLAGS="-O2 -fno-lto" \
+    --config-settings=cmake.define.CMAKE_CXX_FLAGS="-O2 -fno-lto" \
     .
 )
 
