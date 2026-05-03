@@ -77,6 +77,10 @@ fi
 (
   cd "$RGB_LIB_DIR"
   git pull --ff-only || true
+  # The library now includes an RP1 PIO backend (for Raspberry Pi 5) that requires
+  # hardware/pio.h — a header that only exists on Pi 5. Strip those object references
+  # from the Makefile before building so they are never compiled on Pi Zero W.
+  sed -i 's|rp1/[^ ]*\.o||g' lib/Makefile
   # Pi Zero W is ARMv6 (ARM1176). GCC's default LTO on Bookworm emits `dmb ishst`
   # which is ARMv7-only and causes an assembler error. Disable LTO explicitly.
   make -C lib CXXFLAGS="-O2 -Wall -Wextra -fno-lto"
