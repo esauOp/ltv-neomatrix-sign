@@ -25,13 +25,14 @@ const KIND_DEFAULTS = {
       bg: "#000000",
       speed_px_per_s: 18,
       font: "6x10",
+      scale: 2,
     },
   }),
   clock: () => ({
     kind: "clock",
     duration_ms: 5000,
     enabled: true,
-    config: { format: "HH:MM", color: "#00ffaa", blink_colon: true, font: "6x10" },
+    config: { format: "HH:MM", color: "#00ffaa", blink_colon: true, font: "6x10", scale: 2 },
   }),
   static: () => ({
     kind: "static",
@@ -44,6 +45,7 @@ const KIND_DEFAULTS = {
       align: "center",
       blink: false,
       font: "6x10",
+      scale: 2,
     },
   }),
   gif: () => ({
@@ -210,6 +212,11 @@ function select(opts, value, onchange) {
 function renderConfig(root, item) {
   root.innerHTML = "";
   const c = item.config;
+  const scaleField = () =>
+    field("Scale", select(["1", "2", "3", "4"], String(c.scale ?? 2), (v) => {
+      c.scale = parseInt(v, 10); markDirty();
+    }));
+
   if (item.kind === "marquee") {
     root.append(
       field("Text", input("text", c.text, (v) => { c.text = v; markDirty(); })),
@@ -218,12 +225,14 @@ function renderConfig(root, item) {
       field("Speed (px/s)", input("number", c.speed_px_per_s, (v) => {
         const n = parseFloat(v); if (Number.isFinite(n) && n > 0) { c.speed_px_per_s = n; markDirty(); }
       })),
+      scaleField(),
     );
   } else if (item.kind === "clock") {
     root.append(
       field("Format", select(["HH:MM", "HH:MM:SS", "hh:MM"], c.format, (v) => { c.format = v; markDirty(); })),
       field("Color", input("color", c.color, (v) => { c.color = v; markDirty(); })),
       field("Blink colon", input("checkbox", c.blink_colon, (v) => { c.blink_colon = v; markDirty(); })),
+      scaleField(),
     );
   } else if (item.kind === "static") {
     root.append(
@@ -232,6 +241,7 @@ function renderConfig(root, item) {
       field("Background", input("color", c.bg, (v) => { c.bg = v; markDirty(); })),
       field("Align", select(["left", "center", "right"], c.align, (v) => { c.align = v; markDirty(); })),
       field("Blink", input("checkbox", c.blink, (v) => { c.blink = v; markDirty(); })),
+      scaleField(),
     );
   } else if (item.kind === "gif") {
     const file = document.createElement("input");

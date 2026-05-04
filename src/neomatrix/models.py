@@ -74,6 +74,13 @@ def validate_item_payload(payload: dict) -> tuple[str, int, dict, bool]:
     return kind, duration_ms, cfg, enabled
 
 
+def _scale(cfg: dict, default: int = 2) -> int:
+    s = cfg.get("scale", default)
+    if not isinstance(s, int) or s < 1 or s > 4:
+        raise ValueError("scale must be int 1..4")
+    return s
+
+
 def _normalize_config(kind: str, cfg: dict) -> dict:
     if kind == "marquee":
         text = str(cfg.get("text", ""))[:200]
@@ -88,6 +95,7 @@ def _normalize_config(kind: str, cfg: dict) -> dict:
             "bg": _hex_color(cfg.get("bg"), "#000000"),
             "speed_px_per_s": float(speed),
             "font": str(cfg.get("font", "6x10")),
+            "scale": _scale(cfg, 2),
         }
     if kind == "gif":
         path = cfg.get("gif_path")
@@ -110,6 +118,7 @@ def _normalize_config(kind: str, cfg: dict) -> dict:
             "color": _hex_color(cfg.get("color"), "#00ffaa"),
             "blink_colon": bool(cfg.get("blink_colon", True)),
             "font": str(cfg.get("font", "6x10")),
+            "scale": _scale(cfg, 2),
         }
     if kind == "static":
         text = str(cfg.get("text", ""))[:64]
@@ -125,5 +134,6 @@ def _normalize_config(kind: str, cfg: dict) -> dict:
             "align": align,
             "blink": bool(cfg.get("blink", False)),
             "font": str(cfg.get("font", "6x10")),
+            "scale": _scale(cfg, 2),
         }
     raise ValueError(f"unknown kind {kind}")

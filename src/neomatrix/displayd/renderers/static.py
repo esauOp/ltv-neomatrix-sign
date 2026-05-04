@@ -16,8 +16,13 @@ class StaticRenderer:
         self.bg = font.hex_to_rgb(cfg["bg"])
         self.blink = bool(cfg.get("blink", False))
         self.align = cfg.get("align", "center")
+        scale = int(cfg.get("scale", 2))
 
         text_img = font.render_text(cfg["text"], self.color)
+        if scale > 1:
+            text_img = text_img.resize(
+                (text_img.width * scale, text_img.height * scale), Image.NEAREST
+            )
         self._text_img = text_img
         self._t_ms = 0
 

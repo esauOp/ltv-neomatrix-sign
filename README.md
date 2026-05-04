@@ -1,12 +1,12 @@
 # neomatrix — animated LED sign for the Adafruit RGB Matrix HAT
 
 A web-controlled LED sign for a Raspberry Pi Zero W with an
-Adafruit RGB Matrix HAT (with RTC) driving a 16×32 RGB LED panel.
+Adafruit RGB Matrix HAT (with RTC) driving a 32×64 RGB LED panel.
 You manage a playlist of items from a browser; the panel cycles through
 them. Supported item kinds:
 
 - **Marquee** — scrolling text, configurable color, speed, background.
-- **GIF** — upload a `.gif`, auto-resized to 16×32, looped for N seconds.
+- **GIF** — upload a `.gif`, auto-resized to 32×64, looped for N seconds.
 - **Clock** — `HH:MM` from system time (seeded from the HAT's RTC at boot).
 - **Static** — non-scrolling text or icon, optional blinking.
 
@@ -20,7 +20,7 @@ browser ─► neomatrix-web (Flask, user 'neomatrix') ─► sqlite + gifs/
                                               poll 250 ms │
                                                           ▼
                                             neomatrix-displayd (root)
-                                            ─► HAT ─► 16×32 panel
+                                            ─► HAT ─► 32×64 panel
 ```
 
 The renderer doesn't read HTTP. The web service writes to SQLite and bumps a
@@ -32,8 +32,8 @@ driver isolated from request spikes — important on the single-core Pi Zero W.
 
 - Raspberry Pi Zero W (or 2 W) with Raspberry Pi OS Lite (Bookworm or newer).
 - Adafruit RGB Matrix HAT + RTC (with the DS1307 chip seated and a coin cell installed).
-- 16×32 HUB75 RGB LED panel connected to the HAT.
-- 5 V power supply rated for the panel (a 16×32 panel typically wants ~2 A).
+- 32×64 HUB75 RGB LED panel connected to the HAT.
+- 5 V power supply rated for the panel (a 32×64 HUB75 panel typically wants ~3–4 A at full white).
 - (Optional) GPIO4 ↔ GPIO18 jumper soldered for "Quality" PWM mode. If you have
   it, set `NEOMATRIX_HARDWARE_MAPPING=adafruit-hat-pwm`.
 

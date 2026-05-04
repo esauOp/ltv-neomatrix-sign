@@ -18,9 +18,13 @@ class MarqueeRenderer:
         self.color = font.hex_to_rgb(cfg["color"])
         self.bg = font.hex_to_rgb(cfg["bg"])
         self.speed = float(cfg["speed_px_per_s"])
+        scale = int(cfg.get("scale", 2))
 
         text_img = font.render_text(cfg["text"], self.color)
-        # Vertical center the 7px-tall glyphs.
+        if scale > 1:
+            text_img = text_img.resize(
+                (text_img.width * scale, text_img.height * scale), Image.NEAREST
+            )
         y_off = (self.height - text_img.height) // 2
         # The scrolling buffer must be at least the matrix width wide so we
         # always have something to draw, even for very short text.

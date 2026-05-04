@@ -1,6 +1,7 @@
 """Tiny self-contained 5x7 pixel font.
 
-Designed for a 16-row display (uses 7 of 16 rows, leaving headroom).
+Native size is 5x7. Renderers (marquee/clock/static) may upscale via the
+per-item `scale` field — on a 32x64 panel `scale=2` is a sensible default.
 Glyphs cover what a sign actually needs: uppercase letters, digits,
 common punctuation, and a couple of lowercase letters for clarity.
 Unknown chars fall back to a hollow box so silent failures are visible.

@@ -17,6 +17,7 @@ class ClockRenderer:
         self.fmt = cfg["format"]
         self.color = font.hex_to_rgb(cfg["color"])
         self.blink = bool(cfg.get("blink_colon", True))
+        self.scale = int(cfg.get("scale", 2))
         self._t_ms = 0
 
     def reset(self) -> None:
@@ -43,6 +44,11 @@ class ClockRenderer:
         hide_colon = self.blink and (self._t_ms // 500) % 2 == 1
         text = self._format_now(hide_colon)
         text_img = font.render_text(text, self.color)
+        if self.scale > 1:
+            text_img = text_img.resize(
+                (text_img.width * self.scale, text_img.height * self.scale),
+                Image.NEAREST,
+            )
         out = Image.new("RGB", (self.width, self.height), (0, 0, 0))
         x = max(0, (self.width - text_img.width) // 2)
         y = max(0, (self.height - text_img.height) // 2)
