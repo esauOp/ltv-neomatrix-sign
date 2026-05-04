@@ -51,7 +51,7 @@ class HardwareSurface:
 class StubSurface:
     """In-memory surface used by preview_local.py and tests."""
 
-    def __init__(self, width: int = 32, height: int = 16) -> None:
+    def __init__(self, width: int = 64, height: int = 32) -> None:
         self.width = width
         self.height = height
         self.last: Image.Image = Image.new("RGB", (width, height), (0, 0, 0))
