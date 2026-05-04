@@ -25,8 +25,13 @@ class Config:
     matrix_rows: int
     matrix_cols: int
     matrix_chain: int
+    matrix_parallel: int
     hardware_mapping: str
     gpio_slowdown: int
+    multiplexing: int
+    row_addr_type: int
+    panel_type: str
+    pixel_mapper: str
     drop_privileges_user: str
     poll_interval_ms: int
     fonts_dir: Path
@@ -56,8 +61,13 @@ def load() -> Config:
         matrix_rows=_env_int("NEOMATRIX_ROWS", 32),
         matrix_cols=_env_int("NEOMATRIX_COLS", 64),
         matrix_chain=_env_int("NEOMATRIX_CHAIN", 1),
+        matrix_parallel=_env_int("NEOMATRIX_PARALLEL", 1),
         hardware_mapping=_env("NEOMATRIX_HARDWARE_MAPPING", "adafruit-hat"),
         gpio_slowdown=_env_int("NEOMATRIX_GPIO_SLOWDOWN", 1),
+        multiplexing=_env_int("NEOMATRIX_MULTIPLEXING", 0),
+        row_addr_type=_env_int("NEOMATRIX_ROW_ADDR_TYPE", 0),
+        panel_type=_env("NEOMATRIX_PANEL_TYPE", ""),
+        pixel_mapper=_env("NEOMATRIX_PIXEL_MAPPER", ""),
         drop_privileges_user=_env("NEOMATRIX_DROP_USER", "neomatrix"),
         poll_interval_ms=_env_int("NEOMATRIX_POLL_MS", 250),
         fonts_dir=fonts_dir,

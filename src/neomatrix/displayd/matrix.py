@@ -27,9 +27,15 @@ class HardwareSurface:
         opts.rows = cfg.matrix_rows
         opts.cols = cfg.matrix_cols
         opts.chain_length = cfg.matrix_chain
-        opts.parallel = 1
+        opts.parallel = cfg.matrix_parallel
         opts.hardware_mapping = cfg.hardware_mapping
         opts.gpio_slowdown = cfg.gpio_slowdown
+        opts.multiplexing = cfg.multiplexing
+        opts.row_address_type = cfg.row_addr_type
+        if cfg.panel_type:
+            opts.panel_type = cfg.panel_type
+        if cfg.pixel_mapper:
+            opts.pixel_mapper_config = cfg.pixel_mapper
         opts.drop_privileges = True
         opts.daemon = False  # we run under systemd
         opts.disable_hardware_pulsing = False
